@@ -44,12 +44,19 @@ jobs:
       - name: Publish Release artifact
         run: dotnet publish -c Release -o ./publish
 
-      - name: Upload published files to Somee
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          local-dir: ./publish/
-          server-dir: /
-          dangerous-clean-slate: false
+      - name: Upload published files to Somee via lftp
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_REMOTE_DIR: ${{ secrets.FTP_REMOTE_DIR }}
+        run: |
+          sudo apt-get update && sudo apt-get install -y lftp
+          lftp -c "
+            set ftp:ssl-allow yes;
+            set ftp:ssl-protect-data no;
+            set ftp:passive-mode yes;
+            set net:max-retries 2;
+            open -u \"$FTP_USERNAME\",\"$FTP_PASSWORD\" \"$FTP_SERVER\";
+            mirror -R --verbose --no-perms ./publish \"$FTP_REMOTE_DIR\";
+          "
