@@ -58,5 +58,5 @@ jobs:
             set ftp:passive-mode yes;
             set net:max-retries 2;
             open -u \"$FTP_USERNAME\",\"$FTP_PASSWORD\" \"$FTP_SERVER\";
-            mirror -R --verbose --no-perms ./publish \"$FTP_REMOTE_DIR\";
+            mirror -R --verbose --no-perms ./publish/ "$FTP_REMOTE_DIR"
           "
